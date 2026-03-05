@@ -1,0 +1,19 @@
+[project]
+name = "nlsql"
+version = "0.1.0"
+description = "Natural Language SQL Query Builder"
+dependencies = [
+    "typer[all]",
+    "rich",
+    "openai",
+    "fastapi",
+    "uvicorn",
+    "sqlglot",
+    "python-dotenv",
+    "pydantic-settings",
+    "pyyaml",
+    "httpx",
+]
+
+[project.scripts]
+nlsql = "nlsql.cli:app"
