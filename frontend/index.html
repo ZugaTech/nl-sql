@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nl-sql | Natural Language to SQL</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+            --border: #334155;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+        h1 { font-weight: 800; color: var(--accent); }
+        .input-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        textarea {
+            width: 100%;
+            background: #000;
+            color: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 1.1rem;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 1rem;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        .results {
+            width: 100%;
+            display: none;
+        }
+        pre {
+            background: #000;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: #10b981;
+            font-family: 'Fira Code', monospace;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+        th { background: #334155; color: var(--accent); }
+        .error { color: #f43f5e; font-weight: bold; }
+        .loader {
+            display: none;
+            color: var(--accent);
+            margin: 1rem 0;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>nl-sql._</h1>
+        <div class="input-card">
+            <textarea id="promptInput" placeholder="Enter your question (e.g., 'Who are our top users by order total?')"></textarea>
+            <button onclick="executeQuery()">Run Query</button>
+            <div id="loader" class="loader">Generating SQL and fetching data...</div>
+        </div>
+
+        <div id="resultsContainer" class="results">
+            <div id="sqlDisplay">
+                <h3 style="color:var(--accent)">SQL Query:</h3>
+                <pre id="sqlText"></pre>
+            </div>
+            
+            <div id="errorDisplay" class="error" style="display:none"></div>
+
+            <div id="tableDisplay">
+                <h3 style="color:var(--accent)">Results:</h3>
+                <div style="overflow-x: auto;">
+                    <table id="resultsTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function executeQuery() {
+            const prompt = document.getElementById('promptInput').value;
+            if (!prompt) return;
+
+            const resultsContainer = document.getElementById('resultsContainer');
+            const loader = document.getElementById('loader');
+            const sqlText = document.getElementById('sqlText');
+            const tableHead = document.getElementById('tableHead');
+            const tableBody = document.getElementById('tableBody');
+            const errorDisplay = document.getElementById('errorDisplay');
+
+            resultsContainer.style.display = 'none';
+            errorDisplay.style.display = 'none';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+                
+                const data = await response.json();
+                loader.style.display = 'none';
+                resultsContainer.style.display = 'block';
+                sqlText.textContent = data.sql;
+
+                if (data.error) {
+                    errorDisplay.textContent = 'Error: ' + data.error;
+                    errorDisplay.style.display = 'block';
+                    document.getElementById('tableDisplay').style.display = 'none';
+                    return;
+                }
+
+                document.getElementById('tableDisplay').style.display = 'block';
+                
+                // Build Table
+                tableHead.innerHTML = '<tr>' + data.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+                tableBody.innerHTML = data.rows.map(row => 
+                    '<tr>' + data.columns.map(c => `<td>${row[c]}</td>`).join('') + '</tr>'
+                ).join('');
+
+            } catch (err) {
+                loader.style.display = 'none';
+                alert('Failed to connect to backend: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
