@@ -1,11 +1,11 @@
-# nl-sql 📊
+﻿# nl-sql 📊
 
 Natural Language SQL Query Builder. Translate plain English questions into valid SQL queries and execute them against a schema-aware database.
 
 ## Features
 
-- **Schema-Aware Generation**: Automatically extracts table metadata, types, and sample rows to guide GPT-4o.
-- **Few-Shot Prompting**: Uses curated examples to handle complex joins, aggregations, and date formatting.
+- **Schema-Aware Generation**: Automatically extracts table metadata, types and sample rows to guide GPT-4o.
+- **Few-Shot Prompting**: Uses curated examples to handle complex joins, aggregations and date formatting.
 - ** Safety Engine**: Blocks destructive commands (`DROP`, `DELETE` w/o WHERE) and multi-statement queries.
 - **Interactive REPL**: Ask questions and see results in a styled terminal interface.
 - **FastAPI + Web UI**: Modern, dark-themed web interface for easier query exploration.
